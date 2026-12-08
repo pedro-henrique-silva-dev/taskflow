@@ -1,13 +1,20 @@
 import { Route, Routes } from 'react-router';
+import { AuthProvider } from './context/AuthContext.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import TaskProvider from './context/TaskProvider.jsx';
+import { ThemeProvider } from './context/ThemeProvider.jsx';
+import ToastProvider from './context/ToastProvider.jsx';
 import Button from './components/ui/Button.jsx';
 import { useTasks } from './hooks/useTasks.js';
 import CategoriesPage from './pages/CategoriesPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 
-function App() {
+function AppContent() {
   const { loadError, reload } = useTasks();
 
   return (
@@ -21,7 +28,15 @@ function App() {
         </div>
       )}
       <Routes>
-        <Route element={<AppLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<DashboardPage />} />
           <Route path="tarefas" element={<TasksPage />} />
           <Route path="categorias" element={<CategoriesPage />} />
@@ -29,6 +44,20 @@ function App() {
         </Route>
       </Routes>
     </>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <TaskProvider>
+            <AppContent />
+          </TaskProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }
 

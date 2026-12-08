@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useTasks } from '../../hooks/useTasks.js';
 import { TASK_STATUS } from '../../utils/constants.js';
 import Icon from '../ui/Icon.jsx';
@@ -11,9 +12,15 @@ const NAV_ITEMS = [
 ];
 
 function Sidebar({ isOpen, onClose }) {
+  const { user, logout } = useAuth();
   const { tasks } = useTasks();
   const completed = tasks.filter((task) => task.status === TASK_STATUS.COMPLETED).length;
   const rate = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+
+  const handleLogout = async () => {
+    await logout();
+    onClose();
+  };
 
   return (
     <aside className={`sidebar${isOpen ? ' sidebar--open' : ''}`} aria-label="Menu principal">
@@ -47,6 +54,15 @@ function Sidebar({ isOpen, onClose }) {
       </nav>
 
       <div className="sidebar__footer">
+        <div className="sidebar-user">
+          <div className="sidebar-user__avatar">
+            {user?.name?.charAt(0).toUpperCase() || 'U'}
+          </div>
+          <div className="sidebar-user__info">
+            <span className="sidebar-user__name">{user?.name || 'Usuário'}</span>
+            <span className="sidebar-user__email">{user?.email || ''}</span>
+          </div>
+        </div>
         <div className="sidebar-progress">
           <div className="sidebar-progress__header">
             <span>Seu progresso</span>
@@ -67,6 +83,10 @@ function Sidebar({ isOpen, onClose }) {
           </p>
         </div>
         <ThemeToggle showLabel />
+        <button type="button" className="btn btn--secondary btn--full" onClick={handleLogout}>
+          <Icon name="logout" />
+          Sair
+        </button>
       </div>
     </aside>
   );

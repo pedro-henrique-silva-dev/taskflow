@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from './AuthContext.jsx';
 import * as categoryService from '../services/categoryService.js';
 import * as taskService from '../services/taskService.js';
 import { TASK_STATUS } from '../utils/constants.js';
@@ -9,9 +10,10 @@ function fetchInitialData() {
 }
 
 export function TaskProvider({ children }) {
+  const { isAuthenticated } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
   const applyLoadResult = useCallback((promise) => {
@@ -26,8 +28,16 @@ export function TaskProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    applyLoadResult(fetchInitialData());
-  }, [applyLoadResult]);
+    if (isAuthenticated) {
+      setIsLoading(true);
+      applyLoadResult(fetchInitialData());
+    } else {
+      setTasks([]);
+      setCategories([]);
+      setLoadError(null);
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, applyLoadResult]);
 
   const reload = useCallback(() => {
     setIsLoading(true);
@@ -115,3 +125,5 @@ export function TaskProvider({ children }) {
 
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>;
 }
+
+export default TaskProvider;

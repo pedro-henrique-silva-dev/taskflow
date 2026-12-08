@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import ToastContainer from '../components/ui/ToastContainer.jsx';
-import { ToastContext } from './ToastContext.js';
+import { ToastContext } from './ToastContext.jsx';
 
 const TOAST_DURATION_MS = 3500;
 
@@ -25,11 +25,11 @@ export function ToastProvider({ children }) {
   const value = useMemo(
     () => ({
       success: (message) => showToast(message, 'success'),
-      error: (message) => showToast(message, 'error'),
+      error: (message) => showToast(message, 'error'), 
     }),
     [showToast],
   );
-
+ 
   return (
     <ToastContext.Provider value={value}>
       {children}
@@ -37,3 +37,5 @@ export function ToastProvider({ children }) {
     </ToastContext.Provider>
   );
 }
+
+export default ToastProvider;

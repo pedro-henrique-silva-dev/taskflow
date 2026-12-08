@@ -8,7 +8,7 @@ import Loader from '../components/ui/Loader.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import { useTasks } from '../hooks/useTasks.js';
-import { useToast } from '../hooks/useToast.js';
+import { useToast } from '../context/ToastContext.jsx';
 
 function CategoriesPage() {
   const { tasks, categories, isLoading, createCategory, updateCategory, deleteCategory } =

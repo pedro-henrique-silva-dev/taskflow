@@ -11,7 +11,7 @@ import Modal from '../components/ui/Modal.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import { useTaskFilters } from '../hooks/useTaskFilters.js';
 import { useTasks } from '../hooks/useTasks.js';
-import { useToast } from '../hooks/useToast.js';
+import { useToast } from '../context/ToastContext.jsx';
 import { TASK_STATUS } from '../utils/constants.js';
 
 function TasksPage() {

@@ -11,6 +11,9 @@ if (jwtSecret.length < 32) {
   throw new Error('JWT_SECRET deve ter pelo menos 32 caracteres.');
 }
 
+const useSqlite = process.env.USE_SQLITE === 'true';
+const databaseUrl = process.env.DATABASE_URL;
+
 export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: Number(process.env.PORT ?? 3333),
@@ -19,11 +22,13 @@ export const env = Object.freeze({
     .map((origin) => origin.trim())
     .filter(Boolean),
   db: {
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? 5432),
-    user: required('DB_USER'),
-    password: required('DB_PASSWORD'),
-    database: required('DB_NAME'),
+    useSqlite,
+    databaseUrl,
+    host: process.env.DB_HOST ?? process.env.PGHOST ?? 'localhost',
+    port: Number(process.env.DB_PORT ?? process.env.PGPORT ?? 5432),
+    user: useSqlite ? null : (process.env.DB_USER ?? process.env.PGUSER ?? required('DB_USER')),
+    password: useSqlite ? null : (process.env.DB_PASSWORD ?? process.env.PGPASSWORD ?? required('DB_PASSWORD')),
+    database: process.env.DB_DATABASE ?? process.env.PGDATABASE ?? (useSqlite ? './taskflow.db' : required('DB_NAME')),
   },
   jwt: {
     secret: jwtSecret,

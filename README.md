@@ -25,8 +25,7 @@ sua produtividade em um dashboard.
 O projeto foi construído para praticar o desenvolvimento de um sistema completo: interface em React,
 API REST em Node.js com arquitetura em camadas, banco relacional PostgreSQL e autenticação segura.
 
-> **Status:** em desenvolvimento. Frontend e API estão prontos e testados; a integração entre eles
-> está em andamento (veja o [roadmap](#roadmap)).
+> **Status:** Integração frontend-API concluída. Requer PostgreSQL configurado para funcionar.
 
 ## Funcionalidades
 
@@ -98,9 +97,27 @@ cd taskflow
 
 ### 2. Banco de dados
 
+Certifique-se de que o PostgreSQL está instalado e rodando.
+
+**Linux/macOS:**
 ```bash
 createdb -U postgres taskflow
 psql -U postgres -d taskflow -f database/migrations/001_initial_schema.sql
+```
+
+**Windows:**
+```bash
+# Abra o SQL Shell (psql) e execute:
+CREATE DATABASE taskflow;
+\c taskflow
+\i C:/Users/Win/OneDrive/projeto repositorio/database/migrations/001_initial_schema.sql
+```
+
+Opcional: popular o banco com dados de exemplo:
+
+```bash
+cd backend
+npm run seed
 ```
 
 ### 3. API
@@ -185,14 +202,24 @@ usuários. Eles rodam automaticamente no GitHub Actions a cada push.
 - Helmet, CORS restrito às origens do frontend e limite de tentativas no login e no cadastro
 - Variáveis sensíveis em `.env`, fora do controle de versão
 
+## Deploy
+
+Para fazer deploy em produção, veja o guia completo em [DEPLOY.md](DEPLOY.md).
+
+**Resumo rápido:**
+- **Frontend**: Netlify (grátis)
+- **Backend**: Render (grátis) 
+- **Banco**: PostgreSQL gerenciado (Render)
+
 ## Roadmap
 
 - [x] Estrutura do projeto
 - [x] Frontend com dados locais
 - [x] API REST com autenticação JWT
-- [ ] Scripts de migração e seeds do banco
-- [ ] Integração do frontend com a API (login, cadastro e dados reais)
-- [ ] Deploy
+- [x] Scripts de migração e seeds do banco
+- [x] Integração do frontend com a API (login, cadastro e dados reais)
+- [x] Configuração de deploy (Netlify + Render)
+- [ ] Deploy em produção
 
 ## Autor
 

@@ -1,5 +1,4 @@
-import { TASK_STATUS } from '../utils/constants.js';
-import { generateId, readCollection, wait, writeCollection } from './localDatabase.js';
+import { api } from './api.js';
 
 function toTaskData(values) {
   return {
@@ -11,64 +10,38 @@ function toTaskData(values) {
   };
 }
 
-function findIndexOrFail(tasks, id) {
-  const index = tasks.findIndex((task) => task.id === id);
-  if (index === -1) throw new Error('Tarefa não encontrada.');
-  return index;
+export async function listTasks(filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.search) params.append('search', filters.search);
+  if (filters.status) params.append('status', filters.status);
+  if (filters.category) params.append('category', filters.category);
+  if (filters.sort) params.append('sort', filters.sort);
+
+  const query = params.toString();
+  const data = await api.get(`/tasks${query ? `?${query}` : ''}`);
+  return data.tasks || [];
 }
 
-export async function listTasks() {
-  await wait();
-  return readCollection('tasks');
+export async function getTask(id) {
+  const data = await api.get(`/tasks/${id}`);
+  return data.task;
 }
 
 export async function createTask(values) {
-  await wait();
-  const now = new Date().toISOString();
-  const task = {
-    id: generateId(),
-    ...toTaskData(values),
-    status: TASK_STATUS.PENDING,
-    completedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  };
-  writeCollection('tasks', [...readCollection('tasks'), task]);
-  return task;
+  const data = await api.post('/tasks', toTaskData(values));
+  return data.task;
 }
 
 export async function updateTask(id, values) {
-  await wait();
-  const tasks = readCollection('tasks');
-  const index = findIndexOrFail(tasks, id);
-  const updated = { ...tasks[index], ...toTaskData(values), updatedAt: new Date().toISOString() };
-  tasks[index] = updated;
-  writeCollection('tasks', tasks);
-  return updated;
+  const data = await api.put(`/tasks/${id}`, toTaskData(values));
+  return data.task;
 }
 
 export async function setTaskStatus(id, status) {
-  await wait();
-  const tasks = readCollection('tasks');
-  const index = findIndexOrFail(tasks, id);
-  const now = new Date().toISOString();
-  const updated = {
-    ...tasks[index],
-    status,
-    completedAt: status === TASK_STATUS.COMPLETED ? now : null,
-    updatedAt: now,
-  };
-  tasks[index] = updated;
-  writeCollection('tasks', tasks);
-  return updated;
+  const data = await api.patch(`/tasks/${id}/status`, { status });
+  return data.task;
 }
 
 export async function deleteTask(id) {
-  await wait();
-  const tasks = readCollection('tasks');
-  findIndexOrFail(tasks, id);
-  writeCollection(
-    'tasks',
-    tasks.filter((task) => task.id !== id),
-  );
+  await api.delete(`/tasks/${id}`);
 }
