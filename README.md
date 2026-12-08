@@ -204,12 +204,18 @@ usuários. Eles rodam automaticamente no GitHub Actions a cada push.
 
 ## Deploy
 
-Para fazer deploy em produção, veja o guia completo em [DEPLOY.md](DEPLOY.md).
+O projeto está deployado e funcionando em produção:
 
-**Resumo rápido:**
-- **Frontend**: Netlify (grátis)
-- **Backend**: Render (grátis) 
-- **Banco**: PostgreSQL gerenciado (Render)
+- **Frontend**: https://benevolent-youtiao-249bd0.netlify.app
+- **Backend API**: https://backend-eta-five-38.vercel.app/api
+- **Health Check**: https://backend-eta-five-38.vercel.app/api/health
+
+**Tecnologias de deploy:**
+- **Frontend**: Netlify
+- **Backend**: Vercel (serverless)
+- **Banco**: Neon PostgreSQL (serverless)
+
+Para fazer deploy em produção, veja o guia completo em [DEPLOY.md](DEPLOY.md).
 
 ## Roadmap
 
@@ -218,8 +224,8 @@ Para fazer deploy em produção, veja o guia completo em [DEPLOY.md](DEPLOY.md).
 - [x] API REST com autenticação JWT
 - [x] Scripts de migração e seeds do banco
 - [x] Integração do frontend com a API (login, cadastro e dados reais)
-- [x] Configuração de deploy (Netlify + Render)
-- [ ] Deploy em produção
+- [x] Configuração de deploy (Netlify + Vercel)
+- [x] Deploy em produção
 
 ## Autor
 
