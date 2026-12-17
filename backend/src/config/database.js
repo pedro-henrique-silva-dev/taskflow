@@ -16,6 +16,10 @@ if (USE_SQLITE) {
   const dbPath = env.db.database || './taskflow.db';
   sqliteDb = new Database(dbPath);
   sqliteDb.pragma('journal_mode = WAL');
+  sqliteDb.pragma('foreign_keys = ON');
+
+  // Criar tabelas automaticamente
+  initSqliteTables(sqliteDb);
 
   console.log('📦 Usando SQLite para desenvolvimento:', dbPath);
 } else {
@@ -51,6 +55,50 @@ export async function query(text, params) {
   } else {
     return pool.query(text, params);
   }
+}
+
+function initSqliteTables(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+      id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+      user_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS categories_user_name_unique ON categories (user_id, name);
+
+    CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+      user_id TEXT NOT NULL,
+      category_id TEXT,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high')),
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed')),
+      due_date TEXT,
+      completed_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS tasks_user_status_due_idx ON tasks (user_id, status, due_date);
+    CREATE INDEX IF NOT EXISTS tasks_category_idx ON tasks (category_id);
+  `);
 }
 
 // Conversão básica de SQL PostgreSQL para SQLite
@@ -90,6 +138,24 @@ function convertPostgresToSQLite(sql) {
 
   // Remover CHECK constraints complexos que SQLite não suporta
   converted = converted.replace(/CHECK \([^)]+\)/g, '');
+
+  // Remover ILIKE e usar LIKE (SQLite é case-insensitive com COLLATE NOCASE)
+  converted = converted.replace(/ILIKE/g, 'LIKE');
+
+  // Remover LOWER() em índices
+  converted = converted.replace(/LOWER\(([^)]+)\)/g, '$1');
+
+  // Remover NULLS LAST
+  converted = converted.replace(/NULLS LAST/g, '');
+
+  // Remover triggers PostgreSQL
+  converted = converted.replace(/CREATE OR REPLACE FUNCTION.*?LANGUAGE plpgsql;/gs, '');
+  converted = converted.replace(/DROP TRIGGER.*?;/g, '');
+  converted = converted.replace(/CREATE TRIGGER.*?EXECUTE FUNCTION.*?;/g, '');
+
+  // Remover ::varchar e ::text casts
+  converted = converted.replace(/::varchar/g, '');
+  converted = converted.replace(/::text/g, '');
 
   return converted;
 }
