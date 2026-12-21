@@ -15,6 +15,27 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 
 function AppContent() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppLayoutWithError />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<DashboardPage />} />
+        <Route path="tarefas" element={<TasksPage />} />
+        <Route path="categorias" element={<CategoriesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+function AppLayoutWithError() {
   const { loadError, reload } = useTasks();
 
   return (
@@ -27,22 +48,7 @@ function AppContent() {
           </Button>
         </div>
       )}
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route
-          element={
-            <ProtectedRoute>
-              <AppLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<DashboardPage />} />
-          <Route path="tarefas" element={<TasksPage />} />
-          <Route path="categorias" element={<CategoriesPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      <AppLayout />
     </>
   );
 }
