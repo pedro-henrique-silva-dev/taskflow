@@ -1,5 +1,6 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://backend-eta-five-38.vercel.app/api';
 
+// TaskFlow API client
 class ApiError extends Error {
   constructor(message, details = {}) {
     super(message);
