@@ -17,7 +17,7 @@ const databaseUrl = process.env.DATABASE_URL;
 export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: Number(process.env.PORT ?? 3333),
-  corsOrigins: (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+  corsOrigins: (process.env.CORS_ORIGIN ?? 'http://localhost:5173,https://benevolent-youtiao-249bd0.netlify.app')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
