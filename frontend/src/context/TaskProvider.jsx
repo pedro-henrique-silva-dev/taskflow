@@ -5,6 +5,8 @@ import * as taskService from '../services/taskService.js';
 import { TASK_STATUS } from '../utils/constants.js';
 import { TaskContext } from './TaskContext.js';
 
+// TaskProvider manages task and category data
+
 function fetchInitialData() {
   return Promise.all([taskService.listTasks(), categoryService.listCategories()]);
 }
@@ -23,7 +25,10 @@ export function TaskProvider({ children }) {
         setCategories(loadedCategories);
         setLoadError(null);
       })
-      .catch(() => setLoadError('Não foi possível carregar os dados. Tente novamente.'))
+      .catch((error) => {
+        console.error('Error loading data:', error);
+        setLoadError('Não foi possível carregar os dados. Tente novamente.');
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
